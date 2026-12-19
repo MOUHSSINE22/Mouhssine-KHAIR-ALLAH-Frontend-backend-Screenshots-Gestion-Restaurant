@@ -1,0 +1,496 @@
+/* =====================================================================
+   STYLES GLOBAUX DE L'APPLICATION
+   ===================================================================== */
+
+/* Fond gris très clair : les cartes blanches ressortent mieux. */
+body {
+  background-color: #f4f6f9;
+}
+
+/* ===================== Barre latérale (MiseEnPage) ===================== */
+
+/* Largeur fixe, collée à gauche sur grand écran. */
+.barre-laterale {
+  width: 240px;
+  min-height: 100vh;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Lien actif de la barre latérale (classe "active" ajoutée par NavLink). */
+.barre-laterale .list-group-item.active {
+  background-color: #e3f2fd;
+  color: #1266f1;
+  border: none;
+  font-weight: 600;
+}
+
+/* Sur téléphone, la barre prend toute la largeur au lieu de 240 px. */
+@media (max-width: 991px) {
+  .barre-laterale {
+    width: 100%;
+    min-height: auto;
+  }
+}
+
+/* ===================== Photos des articles ===================== */
+
+/*
+ * object-fit: cover  -> l'image remplit tout le cadre SANS être déformée :
+ *                       ce qui dépasse est coupé (au centre).
+ * aspect-ratio: 4/3  -> la hauteur se calcule à partir de la largeur :
+ *                       toutes les photos ont la même forme.
+ */
+
+/* Petite photo dans les tableaux (admin Articles) et le panier. */
+.photo-mini {
+  width: 64px;
+  height: 48px;              /* 64x48 = proportion 4/3 */
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;            /* ne rétrécit pas dans un conteneur flex */
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+/* Grande photo en haut des cartes du menu (prise de commande). */
+.photo-carte {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;            /* supprime le petit espace sous une image "inline" */
+}
+
+/* Aperçu de la photo dans le formulaire d'article. */
+.photo-apercu {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+/* Cadre de remplacement quand un article n'a pas de photo :
+   même taille que la photo, pour garder les lignes et les cartes alignées. */
+.photo-vide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+  color: #94a3b8;
+  box-shadow: none;
+}
+
+/* Ancienne classe (étape 11) gardée pour ne rien casser si elle est encore utilisée. */
+.miniature {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* Carte d'article cliquable du menu : léger soulèvement au survol. */
+.carte-article {
+  border-radius: 12px;
+  overflow: hidden;          /* la photo suit les coins arrondis de la carte */
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.carte-article:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* ===================== Aperçu en grand au survol (PhotoSurvol) ===================== */
+
+/* Petite photo survolable : curseur loupe + léger agrandissement. */
+.photo-zoomable {
+  cursor: zoom-in;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.photo-zoomable:hover {
+  transform: scale(1.06);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+}
+/* Dans une carte, la photo occupe toute la largeur : pas d'ombre, zoom plus discret. */
+.photo-carte.photo-zoomable:hover {
+  transform: scale(1.04);
+  box-shadow: none;
+}
+
+/* Fond qui couvre tout l'écran : sombre + flou de la page derrière. */
+.apercu-photo-fond {
+  position: fixed;           /* fixé à la fenêtre, pas à la page qui défile */
+  inset: 0;                  /* top, right, bottom, left = 0 : tout l'écran */
+  z-index: 2000;             /* au-dessus de tout (barre latérale, fenêtres MDB...) */
+  display: flex;
+  align-items: center;       /* centre verticalement */
+  justify-content: center;   /* centre horizontalement */
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);/* floute ce qui est derrière */
+  pointer-events: none;      /* IMPORTANT : ne capte pas la souris, sinon la petite
+                                photo perdrait le survol et l'aperçu clignoterait */
+  animation: apercu-fondu 0.2s ease-out;
+}
+
+/* Cadre blanc de la grande photo, avec son animation de zoom. */
+.apercu-photo {
+  margin: 0;
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+  animation: apercu-zoom 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* La grande photo : 560 px de large au maximum, 85 % de l'écran sur téléphone. */
+.apercu-photo img {
+  display: block;
+  width: min(560px, 85vw);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* Légende sous la photo (nom et prix). */
+.apercu-photo figcaption {
+  text-align: center;
+  padding: 10px 4px 4px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #1e293b;
+}
+
+/* Apparition du fond : de transparent à visible. */
+@keyframes apercu-fondu {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Apparition de la photo : part petite et transparente, grossit avec un léger rebond. */
+@keyframes apercu-zoom {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ===================== Tableaux professionnels (TableauDonnees) ===================== */
+
+/* Conteneur : carte blanche aux coins arrondis, ombre douce, sans bordure dure. */
+.tableau-pro {
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.06);
+  overflow: hidden;          /* les coins arrondis coupent aussi l'en-tête du tableau */
+}
+
+/* ---------- Barre du haut : titre, compteur, recherche, boutons ---------- */
+.tp-entete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.tp-titre {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.tp-titre h6 {
+  margin: 0;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+/* Pastille avec le nombre de résultats. */
+.tp-compteur {
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.tp-outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Champ de recherche arrondi avec l'icône loupe à l'intérieur. */
+.tp-recherche {
+  position: relative;
+  width: 260px;
+}
+.tp-recherche input {
+  width: 100%;
+  height: 36px;
+  padding: 0 2rem 0 2.2rem;  /* place pour la loupe à gauche et la croix à droite */
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #f8fafc;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.tp-recherche input:focus {
+  background: #ffffff;
+  border-color: #3b71ca;
+  box-shadow: 0 0 0 3px rgba(59, 113, 202, 0.15);
+}
+.tp-recherche-icone {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 0.8rem;
+}
+/* Croix pour vider la recherche. */
+.tp-effacer {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  padding: 0.25rem;
+  line-height: 1;
+}
+.tp-effacer:hover {
+  color: #ef4444;
+}
+
+/* Petits boutons de la barre (Filtres, Réinitialiser). */
+.tp-bouton {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.tp-bouton:hover,
+.tp-bouton.actif {
+  border-color: #3b71ca;
+  color: #3b71ca;
+  background: #f0f5ff;
+}
+.tp-bouton-danger {
+  color: #ef4444;
+}
+.tp-bouton-danger:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+  background: #fef2f2;
+}
+/* Nombre de filtres actifs, dans le bouton "Filtres". */
+.tp-pastille {
+  background: #3b71ca;
+  color: #ffffff;
+  font-size: 0.7rem;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Le tableau ---------- */
+
+/* Zone qui défile : horizontalement sur téléphone, verticalement si très long. */
+.tp-defilement {
+  overflow: auto;
+  max-height: 65vh;
+}
+
+.tp-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: separate; /* nécessaire pour que l'en-tête "sticky" garde sa bordure */
+  border-spacing: 0;
+}
+
+/* En-têtes : collés en haut pendant le défilement, petites majuscules grises. */
+.tp-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* La ligne des filtres est collée juste sous la ligne des titres. */
+.tp-table thead .tp-ligne-filtres th {
+  top: 41px;                 /* hauteur de la ligne des titres */
+  padding: 0.5rem 1rem 0.75rem;
+  background: #ffffff;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.tp-ligne-filtres .form-control,
+.tp-ligne-filtres .form-select {
+  border-radius: 8px;
+  border-color: #e2e8f0;
+  font-size: 0.8rem;
+  min-width: 110px;
+}
+
+/* En-tête triable : curseur main, bleu au survol. */
+.tp-table th.triable {
+  cursor: pointer;
+  user-select: none;
+}
+.tp-table th.triable:hover,
+.tp-table th.trie {
+  color: #3b71ca;
+}
+
+/* Cellules : de l'air, séparation fine, texte gris foncé. */
+.tp-table tbody td {
+  padding: 0.8rem 1rem;
+  vertical-align: middle;
+  color: #334155;
+  font-size: 0.9rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* Une ligne sur deux très légèrement grisée (zébrure). */
+.tp-table tbody tr:nth-child(even) td {
+  background: #fcfdfe;
+}
+
+/* Survol d'une ligne : fond bleu pâle et barre bleue à gauche. */
+.tp-table tbody tr:hover td {
+  background: #f0f5ff;
+}
+.tp-table tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 #3b71ca;
+}
+
+/* Boutons d'action ronds (modifier, supprimer...) dans la dernière colonne. */
+.tp-table .btn-link {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  color: #64748b;
+}
+.tp-table .btn-link:hover {
+  background: #e2e8f0;
+  color: #3b71ca;
+}
+.tp-table .btn-link.text-danger:hover {
+  background: #fee2e2;
+  color: #dc2626 !important;
+}
+
+/* Message "Aucun résultat". */
+.tp-vide {
+  text-align: center;
+  color: #94a3b8;
+  padding: 3rem 1rem !important;
+}
+
+/* Squelette de chargement : barres grises animées à la place des lignes. */
+.tp-squelette {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef2f6 25%, #e2e8f0 50%, #eef2f6 75%);
+  background-size: 200% 100%;
+  animation: tp-brillance 1.2s infinite linear;
+}
+@keyframes tp-brillance {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+/* ---------- Pied : lignes par page + pagination ---------- */
+.tp-pied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid #eef2f6;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+.tp-pied select {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.2rem 0.4rem;
+  background: #ffffff;
+  color: #334155;
+}
+
+.tp-pagination {
+  display: flex;
+  gap: 0.3rem;
+}
+.tp-pagination button {
+  min-width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #475569;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.tp-pagination button:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+.tp-pagination button.actif {
+  background: #3b71ca;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(59, 113, 202, 0.35);
+}
+.tp-pagination button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Sur téléphone : recherche sur toute la largeur. */
+@media (max-width: 575px) {
+  .tp-recherche {
+    width: 100%;
+  }
+}
+
+/* ===================== Avatar (page Employés) ===================== */
+
+/* Rond coloré avec les initiales de l'employé. */
+.avatar-initiales {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #fff;
+}
